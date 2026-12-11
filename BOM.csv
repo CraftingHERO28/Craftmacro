@@ -3,13 +3,13 @@ U1,Raspberry Pi Pico,RP2040 Microcontroller Board (without pin header),1,Reichel
 U1_SOCKETS,20-Pin Socket Header,1x20 straight socket header RM 2.54mm (for Pico),2,Reichelt,SPL 20,https://www.reichelt.de/de/de/shop/produkt/buchsenleiste_20-polig_einreihig_rm_2_54_gerade-19398,0.41,0.82,0.44,0.89
 J1,"0.96"" OLED I2C Display",0.96-inch SSD1306 OLED I2C Display (4-pin),1,Reichelt,DEBO OLED2 0.96,https://www.reichelt.de/de/de/shop/produkt/entwicklerboards_-_display_0_96_oled-display_ssd1306-266107,6.99,6.99,7.55,7.55
 SW1-SW6,Cherry MX Black Key Switch,Mechanical Cherry MX Black Keyboard Switch THT,6,Reichelt,CHERRY MX BLACK,https://www.reichelt.de/de/de/shop/produkt/cherry_mx_black_-_tastenmodul_-_schnappbefestigung-361526,0.45,2.70,0.49,2.92
-SW8,3-Pin Header,1x3 straight header RM 2.54mm (SW8),1,Reichelt,SL 1X3G 2,https://www.reichelt.de/de/de/shop/produkt/stiftleiste_1x3_polig_gerade_2_54_mm_laenge_12_6_mm-404278,0.11,0.11,0.12,0.12
+SW8,Subminiature Slide Switch,1x SPDT straight slide switch RM 2.54mm (SW8),1,Reichelt,NK 236,https://www.reichelt.de/de/de/shop/produkt/subminiatur-schiebeschalter_1x_um_gerade-27898,1.47,1.47,1.59,1.59
 SW7,ALPS EC12 Rotary Encoder,ALPS Rotary Encoder 24 pulses/24 detents vertical with switch,1,Reichelt,STEC12E08,https://www.reichelt.de/de/de/shop/produkt/drehimpulsegeber_24_impulse_24_rastungen_vertikal-73923,2.35,2.35,2.54,2.54
 D1-D3,3mm Green LED,3mm THT LED wired lead,3,Reichelt,LED 3MM 2MA GN,https://www.reichelt.de/de/de/shop/produkt/led_3_mm_bedrahtet_gruen_3_2_mcd_60_-21624,0.13,0.39,0.14,0.42
 R1-R3,330 Ohm Resistor,330 Ohm Metal-Film Resistor 0207 THT,3,Reichelt,METALL 330,https://www.reichelt.de/de/de/shop/produkt/widerstand_metallschicht_330_ohm_0207_0_6_w_1_-11733,0.07,0.21,0.08,0.23
 SHIPPING_REICHELT,Reichelt Shipping Costs,DHL Standard Shipping Germany (incl. 19% VAT),1,Reichelt,VERSAND_DE,https://www.reichelt.de/de/de/shop/service/-12_28,5.95,5.95,6.43,6.43
-PCB_JLC,Custom PCB (5 Pieces),2-Layer FR4 PCB (5-piece pack),1,JLCPCB,CUSTOM_PCB,https://jlcpcb.com/,3.71,3.71,4.00,4.00
+PCB_JLC,Custom PCB (5 Pieces),2-Layer FR4 PCB (5-piece pack),1,JLCPCB,CUSTOM_PCB,https://jlcpcb.com/,3.71,3.71,4.01,4.01
 SHIPPING_JLC,JLCPCB Shipping Costs,Global Standard Direct Line to Germany,1,JLCPCB,SHIPPING_DE,https://jlcpcb.com/,1.39,1.39,1.50,1.50
 TAX_JLC_IOSS,EU Import VAT (19%),19% EU VAT (IOSS) on PCB and shipping,1,JLCPCB,IOSS_VAT_19,https://jlcpcb.com/help/article/eu-vat-e-commerce-rules-%26-adjustments,0.97,0.97,1.05,1.05
 FEE_EU_CUSTOMS,EU Customs Processing Fee (UHF),EU flat fee for small shipments from non-EU countries,1,JLCPCB,EUCR_UHF,https://jlcpcb.com/help/article/eu-customs-reform-faq,5.02,5.02,5.42,5.42
-TOTAL,PROJECT GRAND TOTAL,All components + PCBs + shipping + taxes and fees,,,,,29.80,32.86,32.2,35.51
+TOTAL,PROJECT GRAND TOTAL,All components + PCBs + shipping + taxes and fees,,,,,,36.57,,39.52
