@@ -3,76 +3,70 @@ import board
 import digitalio
 import rotaryio
 import busio
-import displayio
-import terminalio
+import usb_cdc
 import usb_hid
-
 from adafruit_hid.consumer_control import ConsumerControl
 from adafruit_hid.consumer_control_code import ConsumerControlCode
 from adafruit_hid.keyboard import Keyboard
 from adafruit_hid.keycode import Keycode
+import displayio
+import terminalio
 from adafruit_display_text import label
 import adafruit_displayio_ssd1306
 
-# ==============================================================================
-# 1. PIN-BELEGUNG (Hier deine GP-Pins aus deinem KiCad-Schaltplan eintragen!)
-# ==============================================================================
-# 6 Cherry MX Tasten (SW1 - SW6) -> schalten gegen GND (Pull-Up aktiv)
+displayio.release_displays()
+
 KEY_PINS = [
-    board.GP2,   # SW1
-    board.GP3,   # SW2
-    board.GP4,   # SW3
-    board.GP5,   # SW4
-    board.GP6,   # SW5
-    board.GP7,   # SW6
+    board.GP2,
+    board.GP3,
+    board.GP4,
+    board.GP5,
+    board.GP6,
+    board.GP7,
 ]
 
-# ALPS EC12 Rotary Encoder (SW7)
-ENC_A_PIN = board.GP8
-ENC_B_PIN = board.GP9
-ENC_BTN_PIN = board.GP10  # Drucktaster im Encoder
+ENC_A = board.GP8
+ENC_B = board.GP9
+ENC_BTN = board.GP10
+PROFILE_PIN = board.GP11
 
-# Schiebeschalter (SW8 - SPDT, 1 Pol an GP-Pin, anderer an GND)
-MODE_SWITCH_PIN = board.GP11
+LED_PINS = [board.GP16, board.GP17, board.GP18]
 
-# 3 Status-LEDs (D1 - D3 mit 330 Ohm Vorwiderstand)
-LED_PINS = [
-    board.GP12,  # D1
-    board.GP13,  # D2
-    board.GP14,  # D3
-]
+OLED_SDA = board.GP0
+OLED_SCL = board.GP1
 
-# 0.96" I2C OLED Display (J1: SDA / SCL)
-OLED_SDA_PIN = board.GP16
-OLED_SCL_PIN = board.GP17
-OLED_I2C_ADDR = 0x3C  # Falls Display dunkel bleibt: 0x3D testen
+i2c = busio.I2C(OLED_SCL, OLED_SDA, frequency=400000)
+display_bus = displayio.I2CDisplay(i2c, device_address=0x3C)
+display = adafruit_displayio_ssd1306.SSD1306(display_bus, width=128, height=64)
 
-# ==============================================================================
-# 2. HARDWARE INITIALISIEREN
-# ==============================================================================
+splash = displayio.Group()
+display.root_group = splash
+
+line_top = label.Label(terminalio.FONT, text="SPOTIFY", x=4, y=10)
+line_mid = label.Label(terminalio.FONT, text="Warte auf PC...", x=4, y=28)
+line_bot = label.Label(terminalio.FONT, text="", x=4, y=46)
+splash.append(line_top)
+splash.append(line_mid)
+splash.append(line_bot)
+
 cc = ConsumerControl(usb_hid.devices)
 kbd = Keyboard(usb_hid.devices)
+serial = usb_cdc.console
 
 keys = []
 for pin in KEY_PINS:
-    btn = digitalio.DigitalInOut(pin)
-    btn.direction = digitalio.Direction.INPUT
-    btn.pull = digitalio.Pull.UP
-    keys.append(btn)
+    dio = digitalio.DigitalInOut(pin)
+    dio.direction = digitalio.Direction.INPUT
+    dio.pull = digitalio.Pull.UP
+    keys.append(dio)
 
-last_key_states = [True] * len(keys)
-
-encoder = rotaryio.IncrementalEncoder(ENC_A_PIN, ENC_B_PIN)
-last_enc_pos = encoder.position
-
-enc_btn = digitalio.DigitalInOut(ENC_BTN_PIN)
+enc_btn = digitalio.DigitalInOut(ENC_BTN)
 enc_btn.direction = digitalio.Direction.INPUT
 enc_btn.pull = digitalio.Pull.UP
-last_enc_btn = True
 
-mode_sw = digitalio.DigitalInOut(MODE_SWITCH_PIN)
-mode_sw.direction = digitalio.Direction.INPUT
-mode_sw.pull = digitalio.Pull.UP
+profile_sw = digitalio.DigitalInOut(PROFILE_PIN)
+profile_sw.direction = digitalio.Direction.INPUT
+profile_sw.pull = digitalio.Pull.UP
 
 leds = []
 for pin in LED_PINS:
@@ -81,114 +75,177 @@ for pin in LED_PINS:
     led.value = False
     leds.append(led)
 
-# OLED Setup (128x64)
-displayio.release_displays()
-i2c = busio.I2C(OLED_SCL_PIN, OLED_SDA_PIN)
-display_bus = displayio.I2CDisplay(i2c, device_address=OLED_I2C_ADDR)
-display = adafruit_displayio_ssd1306.SSD1306(display_bus, width=128, height=64)
+encoder = rotaryio.IncrementalEncoder(ENC_A, ENC_B)
+last_enc_pos = encoder.position
 
-splash = displayio.Group()
-display.root_group = splash
+PROFILES = ["SPOTIFY", "DISCORD"]
+last_enc_btn = enc_btn.value
+last_key_states = [k.value for k in keys]
+serial_buf = ""
+activity_timer = 0.0
 
-lbl_mode = label.Label(terminalio.FONT, text="MODE: SPOTIFY", x=4, y=10)
-lbl_action = label.Label(terminalio.FONT, text="Ready!", x=4, y=34)
-lbl_hint = label.Label(terminalio.FONT, text="Turn: Vol | Press: Mute", x=4, y=54)
-splash.append(lbl_mode)
-splash.append(lbl_action)
-splash.append(lbl_hint)
+spotify_track = "Kein Track"
+spotify_artist = ""
+discord_call = "Kein Call"
 
-def show_status(mode_text, action_text):
-    lbl_mode.text = mode_text
-    lbl_action.text = action_text
 
-def update_leds(mode_media, active_flash=None):
-    # D1 leuchtet im Spotify-Modus, D2 im Desktop-Shortcut-Modus
-    leds[0].value = mode_media
-    leds[1].value = not mode_media
-    # D3 blinkt kurz bei jeder Eingabe
-    if active_flash is not None:
-        leds[2].value = active_flash
+def current_profile():
+    return 1 if not profile_sw.value else 0
 
-# ==============================================================================
-# 3. TASTENBELEGUNG (Modus 1: Spotify / Media | Modus 2: Desktop / Shortcuts)
-# ==============================================================================
-# Modus 1 (Schiebeschalter SW8 = Position A): Spotify & Media Control
-MEDIA_ACTIONS = [
-    ("Prev Track",  lambda: cc.send(ConsumerControlCode.SCAN_PREVIOUS_TRACK)),
-    ("Play / Pause",lambda: cc.send(ConsumerControlCode.PLAY_PAUSE)),
-    ("Next Track",  lambda: cc.send(ConsumerControlCode.SCAN_NEXT_TRACK)),
-    ("Stop",        lambda: cc.send(ConsumerControlCode.STOP)),
-    ("Like (Alt+Shift+B)", lambda: kbd.send(Keycode.ALT, Keycode.SHIFT, Keycode.B)), # Spotify Like-Shortcut
-    ("Spotify App", lambda: cc.send(ConsumerControlCode.PLAY_PAUSE)),
-]
 
-# Modus 2 (Schiebeschalter SW8 = Position B): Allgemeine PC-Shortcuts (z. B. Discord/Browser)
-SHORTCUT_ACTIONS = [
-    ("Copy (Ctrl+C)",   lambda: kbd.send(Keycode.CONTROL, Keycode.C)),
-    ("Paste (Ctrl+V)",  lambda: kbd.send(Keycode.CONTROL, Keycode.V)),
-    ("Undo (Ctrl+Z)",   lambda: kbd.send(Keycode.CONTROL, Keycode.Z)),
-    ("Win + D",         lambda: kbd.send(Keycode.GUI, Keycode.D)),
-    ("Alt + Tab",       lambda: kbd.send(Keycode.ALT, Keycode.TAB)),
-    ("Screenshot",      lambda: kbd.send(Keycode.GUI, Keycode.SHIFT, Keycode.S)),
-]
+def send_pc_cmd(cmd_str):
+    if serial:
+        try:
+            serial.write((cmd_str + "\n").encode("utf-8"))
+        except Exception:
+            pass
 
-last_mode = None
-flash_until = 0.0
 
-# ==============================================================================
-# 4. HAUPTSCHLEIFE
-# ==============================================================================
+def pulse_activity_led(duration=0.06):
+    global activity_timer
+    leds[2].value = True
+    activity_timer = time.monotonic() + duration
+
+
+def render_display(prof_idx):
+    if prof_idx == 0:
+        line_top.text = "SPOTIFY"
+        line_mid.text = spotify_track[:21]
+        line_bot.text = spotify_artist[:21]
+    else:
+        line_top.text = "DISCORD CALL"
+        line_mid.text = discord_call[:21]
+        line_bot.text = "SW1:Mute SW2:Deaf"
+
+
+def apply_leds(prof_idx):
+    leds[0].value = (prof_idx == 0)
+    leds[1].value = (prof_idx == 1)
+
+
+def handle_spotify_key(idx):
+    # SW1 (0): Pause/Play
+    # SW2 (1): Naechstes Lied
+    # SW3 (2): Lied zurueck
+    # SW4 (3): +10 Sekunden
+    # SW5 (4): -10 Sekunden
+    # SW6 (5): Stumm / Play-Pause
+    if idx == 0:
+        cc.send(ConsumerControlCode.PLAY_PAUSE)
+    elif idx == 1:
+        cc.send(ConsumerControlCode.SCAN_NEXT_TRACK)
+    elif idx == 2:
+        cc.send(ConsumerControlCode.SCAN_PREVIOUS_TRACK)
+    elif idx == 3:
+        send_pc_cmd("CMD:SP_SEEK_PLUS_10")
+        kbd.send(Keycode.SHIFT, Keycode.RIGHT_ARROW)
+    elif idx == 4:
+        send_pc_cmd("CMD:SP_SEEK_MINUS_10")
+        kbd.send(Keycode.SHIFT, Keycode.LEFT_ARROW)
+    elif idx == 5:
+        cc.send(ConsumerControlCode.MUTE)
+
+
+def handle_discord_key(idx):
+    # SW1 (0): Selbst stummschalten (Mute)
+    # SW2 (1): Ein-/Ausgabe stumm (Deafen)
+    # SW3 (2): Soundboard 1
+    # SW4 (3): Soundboard 2
+    # SW5 (4): Soundboard 3
+    # SW6 (5): Andere stumm / Soundboard 4
+    if idx == 0:
+        kbd.send(Keycode.CONTROL, Keycode.SHIFT, Keycode.M)
+        send_pc_cmd("CMD:DC_MUTE")
+    elif idx == 1:
+        kbd.send(Keycode.CONTROL, Keycode.SHIFT, Keycode.D)
+        send_pc_cmd("CMD:DC_DEAF")
+    elif idx == 2:
+        kbd.send(Keycode.CONTROL, Keycode.ALT, Keycode.F1)
+        send_pc_cmd("CMD:DC_SB_1")
+    elif idx == 3:
+        kbd.send(Keycode.CONTROL, Keycode.ALT, Keycode.F2)
+        send_pc_cmd("CMD:DC_SB_2")
+    elif idx == 4:
+        kbd.send(Keycode.CONTROL, Keycode.ALT, Keycode.F3)
+        send_pc_cmd("CMD:DC_SB_3")
+    elif idx == 5:
+        kbd.send(Keycode.CONTROL, Keycode.ALT, Keycode.F4)
+        send_pc_cmd("CMD:DC_SB_4")
+
+
+def change_volume(delta, prof_idx):
+    steps = abs(delta)
+    code = ConsumerControlCode.VOLUME_INCREMENT if delta > 0 else ConsumerControlCode.VOLUME_DECREMENT
+    for _ in range(steps):
+        cc.send(code)
+    send_pc_cmd(f"CMD:VOL:{PROFILES[prof_idx]}:{delta}")
+
+
+prof_idx = current_profile()
+apply_leds(prof_idx)
+render_display(prof_idx)
+send_pc_cmd(f"STATE:PROFILE:{PROFILES[prof_idx]}")
+
 while True:
     now = time.monotonic()
-
-    # Modus über Schiebeschalter SW8 prüfen
-    is_media_mode = mode_sw.value
-    if is_media_mode != last_mode:
-        last_mode = is_media_mode
-        mode_name = "MODE: SPOTIFY" if is_media_mode else "MODE: SHORTCUTS"
-        show_status(mode_name, "Switched!")
-        update_leds(is_media_mode, False)
-
-    # LED D3 nach kurzem Aufblinken wieder ausschalten
-    if flash_until > 0 and now > flash_until:
+    if leds[2].value and now >= activity_timer:
         leds[2].value = False
-        flash_until = 0.0
 
-    # --- 1. Die 6 Cherry MX Tasten (SW1 - SW6) ---
-    actions = MEDIA_ACTIONS if is_media_mode else SHORTCUT_ACTIONS
-    for i, btn in enumerate(keys):
-        current = btn.value
-        if not current and last_key_states[i]:  # Taste gedrückt (LOW)
-            name, func = actions[i]
-            func()
-            show_status("MODE: SPOTIFY" if is_media_mode else "MODE: SHORTCUTS", name)
-            leds[2].value = True
-            flash_until = now + 0.12
-        last_key_states[i] = current
+    new_prof = current_profile()
+    if new_prof != prof_idx:
+        prof_idx = new_prof
+        apply_leds(prof_idx)
+        render_display(prof_idx)
+        send_pc_cmd(f"STATE:PROFILE:{PROFILES[prof_idx]}")
+        pulse_activity_led()
+        time.sleep(0.05)
 
-    # --- 2. Rotary Encoder Drehen (SW7) -> Lautstärke ---
-    pos = encoder.position
-    if pos != last_enc_pos:
-        diff = pos - last_enc_pos
-        if diff > 0:
-            for _ in range(diff):
-                cc.send(ConsumerControlCode.VOLUME_INCREMENT)
-            show_status("MODE: SPOTIFY" if is_media_mode else "MODE: SHORTCUTS", "Volume +")
+    enc_pos = encoder.position
+    if enc_pos != last_enc_pos:
+        diff = enc_pos - last_enc_pos
+        change_volume(diff, prof_idx)
+        pulse_activity_led()
+        last_enc_pos = enc_pos
+
+    btn_val = enc_btn.value
+    if not btn_val and last_enc_btn:
+        if prof_idx == 0:
+            cc.send(ConsumerControlCode.PLAY_PAUSE)
         else:
-            for _ in range(-diff):
-                cc.send(ConsumerControlCode.VOLUME_DECREMENT)
-            show_status("MODE: SPOTIFY" if is_media_mode else "MODE: SHORTCUTS", "Volume -")
-        leds[2].value = True
-        flash_until = now + 0.08
-        last_enc_pos = pos
+            kbd.send(Keycode.CONTROL, Keycode.SHIFT, Keycode.M)
+        pulse_activity_led()
+        time.sleep(0.03)
+    last_enc_btn = btn_val
 
-    # --- 3. Rotary Encoder Drücken (SW7 Button) -> Mute ---
-    enc_pressed = enc_btn.value
-    if not enc_pressed and last_enc_btn:
-        cc.send(ConsumerControlCode.MUTE)
-        show_status("MODE: SPOTIFY" if is_media_mode else "MODE: SHORTCUTS", "Mute / Unmute")
-        leds[2].value = True
-        flash_until = now + 0.15
-    last_enc_btn = enc_pressed
+    for i, k in enumerate(keys):
+        val = k.value
+        if not val and last_key_states[i]:
+            if prof_idx == 0:
+                handle_spotify_key(i)
+            else:
+                handle_discord_key(i)
+            pulse_activity_led()
+            time.sleep(0.03)
+        last_key_states[i] = val
 
-    time.sleep(0.01)  # Entprellung (10 ms)
+    if serial and serial.in_waiting > 0:
+        chunk = serial.read(serial.in_waiting).decode("utf-8", "ignore")
+        serial_buf += chunk
+        while "\n" in serial_buf:
+            raw, serial_buf = serial_buf.split("\n", 1)
+            msg = raw.strip()
+            if msg.startswith("SP:"):
+                payload = msg[3:]
+                if "|" in payload:
+                    spotify_track, spotify_artist = payload.split("|", 1)
+                else:
+                    spotify_track = payload
+                    spotify_artist = ""
+                if prof_idx == 0:
+                    render_display(prof_idx)
+            elif msg.startswith("DC:"):
+                discord_call = msg[3:] if msg[3:] else "Kein Call"
+                if prof_idx == 1:
+                    render_display(prof_idx)
+
+    time.sleep(0.01)
