@@ -1,9 +1,9 @@
 ---
 title: "Craftmakro"
-github: ""
-description: "Craftmakro is a markropad"
+github: "https://github.com/CraftingHERO28/Craftmacro"
+description: "Craftmakro is a markropad with 6 switches, 1 rotary encoder and 1 slide switch to swich between Spotify and an other app."
 created_at: "2026-12-10"
-total_time: "5h 36m"
+total_time: "7h 48m"
 ---
 
 # December 10, 2026: I decided what I should build and I added the parts
@@ -56,3 +56,20 @@ Furthermore, I will not be using a case for the macropad; I love the look of cir
 ![](https://fabricate.hackclub-assets.com/fc816d0118eef7eae7dd7a0530e7f5c11a1dbf990c1182eba2a9b066cb417237/image-png/Screenshot%202026-12-11%20161548.png)
 
 **Total time spent: 6m**
+
+# December 15, 2026: I rooted the PCb new
+
+I have sat down and completely redesigned the PCB. I made sure to keep all connections as short as possible. However, I opted against using a ground plane, as it caused issues by effectively turning that area into an antenna for the Raspberry Pi Pico, which led to errors. I have decided to stick with the Raspberry Pi Pico; it is ideal for this project, offers a good number of pins, and is a platform I haven’t worked with before. Furthermore, I cannot make the board any smaller because the display requires a significant amount of space. I also consider it too risky to mount the display directly over the Raspberry Pi Pico, as that could very easily lead to short circuits.
+
+![](https://fabricate.hackclub-assets.com/57d80c82262b458ea879a8187be1433fd9a1225b7058c9e9fd75d93200b8ef0a/image-png/Screenshot%202026-12-15%20215942.png)
+
+**Total time spent: 42m**
+
+# December 19, 2026: I designed a case
+
+Lastly, I started building an enclosure. I think it turned out quite well with rounded corners and all. It actually took a significant amount of time just to figure out how to integrate the PCB into the enclosure. I’ve now managed to complete the design, including all the necessary cutouts, holes, and so on. However, I won’t be 3D printing the enclosure, as it would cost around 10€, an amount that well exceeds the budget I’ve been allocated by Fabricate.
+
+![](https://fabricate.hackclub-assets.com/f59e519f7634e353f1111031c31a895d171eec5fa1d86fa071126279c473e642/image-png/Screenshot%202026-12-19%20112327.png)
+![](https://fabricate.hackclub-assets.com/4b9aed2c1ef910df3d6a602da10aa67ba5b9f6045b3a1cd9c157ee7e91b840bd/image-png/Screenshot%202026-12-19%20110022.png)
+
+**Total time spent: 1h 30m**
