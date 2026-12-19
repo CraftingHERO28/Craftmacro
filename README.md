@@ -44,3 +44,5 @@ Check `BOM.csv` for the full parts list, supplier links, and exact cost breakdow
 <img width="744" height="537" alt="Screenshot 2026-12-11 155042" src="https://github.com/user-attachments/assets/256ddb73-7345-4a75-af13-354f84b7f06d" />
 <img width="1226" height="1187" alt="Screenshot 2026-12-10 185641" src="https://github.com/user-attachments/assets/b7b2251f-397c-4ccc-b282-679efc8c9046" />
 <img width="1392" height="1024" alt="Screenshot 2026-12-19 112327" src="https://github.com/user-attachments/assets/ea43a0b7-aa5a-4a47-bc2c-1056c2dad12b" />
+<img width="612" height="593" alt="Screenshot 2026-12-19 115201" src="https://github.com/user-attachments/assets/c4f6ecc5-9e1d-4a40-ace2-e50f2048e121" />
+
