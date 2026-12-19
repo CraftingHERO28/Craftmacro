@@ -3,7 +3,7 @@ title: "Craftmakro"
 github: "https://github.com/CraftingHERO28/Craftmacro"
 description: "Craftmakro is a markropad with 6 switches, 1 rotary encoder and 1 slide switch to swich between Spotify and an other app."
 created_at: "2026-12-10"
-total_time: "7h 48m"
+total_time: "8h 12m"
 ---
 
 # December 10, 2026: I decided what I should build and I added the parts
@@ -73,3 +73,11 @@ Lastly, I started building an enclosure. I think it turned out quite well with r
 ![](https://fabricate.hackclub-assets.com/4b9aed2c1ef910df3d6a602da10aa67ba5b9f6045b3a1cd9c157ee7e91b840bd/image-png/Screenshot%202026-12-19%20110022.png)
 
 **Total time spent: 1h 30m**
+
+# December 19, 2026: I added pictures to the PCB
+
+Since I won’t be using the case, I decided to make the circuit board look much better by adding some cool branding to the silkscreen layer—for example, TUF Gaming, RTX, or ASUS ROG.
+
+![](https://fabricate.hackclub-assets.com/8466eb280e8e13af87268961b3a8ba6572588aec1f547c8ea3e29637860c3dec/image-png/Screenshot%202026-12-19%20115201.png)
+
+**Total time spent: 24m**
