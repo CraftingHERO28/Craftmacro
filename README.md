@@ -33,14 +33,3 @@ Check `BOM.csv` for the full parts list, supplier links, and exact cost breakdow
 * Solder the resistors, LEDs, and slide switch first since they sit lowest on the board.
 * Make sure the Cherry MX switches sit flush against the PCB before soldering the pins.
 * Use the 20-pin socket headers for the Pico so you can easily remove or replace it later if needed.
-
-## Screenshots
-
-<img width="1033" height="1168" alt="Screenshot 2026-12-11 235631" src="https://github.com/user-attachments/assets/cbd76c05-d09a-4ea2-9854-65dbb12c9a58" />
-<img width="1843" height="255" alt="Screenshot 2026-12-11 233724" src="https://github.com/user-attachments/assets/533c93ad-8e13-4551-8b99-1dc6f98b0e2c" />
-<img width="674" height="548" alt="Screenshot 2026-12-11 233149" src="https://github.com/user-attachments/assets/bd90e7e6-34a2-4cfb-ba84-aea3fc3ae3c9" />
-<img width="646" height="365" alt="Screenshot 2026-12-11 161548" src="https://github.com/user-attachments/assets/c7f87fd0-76bc-4c8a-bd5b-097efbbb6806" />
-<img width="1322" height="1194" alt="Screenshot 2026-12-11 155054" src="https://github.com/user-attachments/assets/da61af25-0dcd-4802-94a1-46b1394a04af" />
-<img width="982" height="444" alt="Screenshot 2026-12-10 202557" src="https://github.com/user-attachments/assets/b6e926db-447c-4a89-9504-01c096f20abd" />
-<img width="1768" height="1146" alt="Screenshot 2026-12-10 202545" src="https://github.com/user-attachments/assets/1dd08579-5b59-4c10-a96c-66c205397e1d" />
-<img width="1033" height="1157" alt="image" src="https://github.com/user-attachments/assets/ba040c19-0770-4f92-8901-4bd49708f5bc" />
